@@ -1,0 +1,9 @@
+---
+website_user: wpuser
+website_name: myblog
+website_domain: ""
+
+website_root: "/home/{{ website_user }}/{{ website_name }}/public"
+
+db_name: wordpress_db
+db_user: wordpress_user

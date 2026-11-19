@@ -1,0 +1,7 @@
+---
+- name: Configure WordPress Database
+  hosts: webservers
+  become: true
+
+  roles:
+    - database

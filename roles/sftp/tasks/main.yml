@@ -1,0 +1,48 @@
+---
+- name: Ensure SFTP user SSH directory exists
+  ansible.builtin.file:
+    path: "/home/{{ website_user }}/.ssh"
+    state: directory
+    owner: "{{ website_user }}"
+    group: "{{ website_user }}"
+    mode: "0700"
+
+- name: Configure SFTP public key
+  ansible.posix.authorized_key:
+    user: "{{ website_user }}"
+    key: "{{ lookup('file', lookup('env', 'HOME') + '/.ssh/wpuser_sftp.pub') }}"
+    state: present
+
+- name: Set SFTP user password
+  ansible.builtin.user:
+    name: "{{ website_user }}"
+    password: "{{ vault_sftp_password_hash }}"
+    update_password: always
+  no_log: true
+
+- name: Enable password authentication for SFTP user
+  ansible.builtin.blockinfile:
+    path: /etc/ssh/sshd_config
+    marker: "# {mark} ANSIBLE MANAGED SFTP"
+    backup: true
+    block: |
+      Match User {{ website_user }}
+          PasswordAuthentication yes
+          ChrootDirectory /srv/sftp/{{ website_user }}
+          ForceCommand internal-sftp -d /public
+          AllowTcpForwarding no
+          X11Forwarding no
+          PermitTTY no
+      Match all
+    validate: "/usr/sbin/sshd -t -f %s"
+
+- name: Ensure SSH service is running
+  ansible.builtin.service:
+    name: ssh
+    state: started
+    enabled: true
+
+- name: Reload SSH service
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded

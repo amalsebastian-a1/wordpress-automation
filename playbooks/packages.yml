@@ -1,0 +1,7 @@
+---
+- name: Install WordPress server packages
+  hosts: webservers
+  become: true
+
+  roles:
+    - packages

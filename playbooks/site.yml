@@ -1,0 +1,19 @@
+---
+- name: WordPress Hosting Automation
+  hosts: webservers
+  become: true
+
+  roles:
+    - packages
+    - website_user
+    - sftp
+    - database
+    - phpmyadmin
+    - wordpress
+    - nginx
+    - ssl
+
+  post_tasks:
+    - name: Apply final HTTPS configuration
+      ansible.builtin.include_role:
+        name: nginx

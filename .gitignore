@@ -1,0 +1,20 @@
+# Secrets
+inventory/group_vars/all/vault.yml
+*.vault_pass
+.vault_pass
+.env
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Ansible temporary files
+*.retry
+*.log
+__pycache__/
+*.pyc
+
+# Editor and backup files
+*.swp
+*~
+*.bak

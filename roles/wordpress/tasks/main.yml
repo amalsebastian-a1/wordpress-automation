@@ -1,0 +1,42 @@
+---
+- name: Download WordPress
+  ansible.builtin.get_url:
+    url: https://wordpress.org/latest.tar.gz
+    dest: /tmp/wordpress.tar.gz
+    mode: '0644'
+
+- name: Extract WordPress files
+  ansible.builtin.unarchive:
+    src: /tmp/wordpress.tar.gz
+    dest: "{{ website_root }}"
+    remote_src: true
+    extra_opts:
+      - --strip-components=1
+    creates: "{{ website_root }}/wp-settings.php"
+
+- name: Set WordPress ownership
+  ansible.builtin.file:
+    path: "{{ website_root }}"
+    owner: "{{ website_user }}"
+    group: www-data
+    recurse: true
+
+- name: Verify WordPress installation
+  ansible.builtin.stat:
+    path: "{{ website_root }}/index.php"
+  register: wordpress_status
+
+- name: Confirm WordPress installation
+  ansible.builtin.assert:
+    that:
+      - wordpress_status.stat.exists
+    success_msg: "WordPress installed successfully"
+- name: Configure WordPress database connection
+  ansible.builtin.template:
+    src: wp-config.php.j2
+    dest: "{{ website_root }}/wp-config.php"
+    owner: "{{ website_user }}"
+    group: www-data
+    mode: '0640'
+  no_log: true
+# tasks file for roles/wordpress

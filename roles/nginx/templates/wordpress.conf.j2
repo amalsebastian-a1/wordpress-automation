@@ -1,0 +1,65 @@
+server {
+    listen 443 ssl;
+    server_name {{ website_domain }};
+
+    root {{ website_root }};
+    index index.php index.html;
+
+    access_log /var/log/nginx/wordpress_access.log;
+    error_log /var/log/nginx/wordpress_error.log;
+
+    client_max_body_size 64M;
+
+    ssl_certificate /etc/letsencrypt/live/{{ website_domain }}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/{{ website_domain }}/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    location = /wp-config.php {
+        deny all;
+    }
+
+    location = /phpmyadmin {
+        return 301 /phpmyadmin/;
+    }
+
+    location ^~ /phpmyadmin/ {
+        root /usr/share;
+        index index.php;
+
+        allow {{ phpmyadmin_allowed_ip }};
+        deny all;
+
+        location ~ ^/phpmyadmin/(libraries|templates|setup|vendor)/ {
+            deny all;
+        }
+
+        location ~ /\. {
+            deny all;
+        }
+
+        location ~ \.php$ {
+            include snippets/fastcgi-php.conf;
+            fastcgi_pass unix:{{ php_socket }};
+        }
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:{{ php_socket }};
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+}
+
+server {
+    listen 80;
+    server_name {{ website_domain }};
+    return 301 https://$host$request_uri;
+}

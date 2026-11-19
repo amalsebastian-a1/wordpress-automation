@@ -1,0 +1,13 @@
+website_user: wpuser
+website_name: myblog
+website_domain: "amalsebastian.sbs"
+
+website_root: "/home/{{ website_user }}/{{ website_name }}/public"
+
+db_name: wordpress_db
+db_user: wordpress_user
+db_password: "{{ vault_db_password }}"
+php_version: "8.3"
+php_socket: "/run/php/php8.3-fpm.sock"
+ssl_email: "amal@gmail.com"
+phpmyadmin_allowed_ip: "111.92.74.206"

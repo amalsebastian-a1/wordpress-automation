@@ -1,0 +1,34 @@
+---
+- name: Install Certbot and Nginx plugin
+  ansible.builtin.apt:
+    name:
+      - certbot
+      - python3-certbot-nginx
+    state: present
+
+- name: Generate SSL certificate
+  ansible.builtin.command:
+    cmd: >
+      certbot --nginx
+      -d {{ website_domain }}
+      --non-interactive
+      --agree-tos
+      --email {{ ssl_email }}
+      --redirect
+    creates: "/etc/letsencrypt/live/{{ website_domain }}/fullchain.pem"
+
+- name: Enable automatic SSL renewal
+  ansible.builtin.service:
+    name: certbot.timer
+    state: started
+    enabled: true
+
+- name: Verify Nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Reload Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+# tasks file for roles/ssl

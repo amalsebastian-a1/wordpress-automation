@@ -1,0 +1,7 @@
+---
+- name: Configure SFTP Access
+  hosts: webservers
+  become: true
+
+  roles:
+    - sftp

@@ -1,0 +1,20 @@
+---
+- name: Install phpMyAdmin
+  ansible.builtin.apt:
+    name: phpmyadmin
+    state: present
+    update_cache: true
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+- name: Verify phpMyAdmin installation
+  ansible.builtin.stat:
+    path: /usr/share/phpmyadmin/index.php
+  register: phpmyadmin_status
+
+- name: Confirm phpMyAdmin installation
+  ansible.builtin.assert:
+    that:
+      - phpmyadmin_status.stat.exists
+    success_msg: "phpMyAdmin installed successfully"
+# tasks file for roles/phpmyadmin

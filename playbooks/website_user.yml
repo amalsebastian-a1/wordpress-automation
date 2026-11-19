@@ -1,0 +1,7 @@
+---
+- name: Configure WordPress Website User
+  hosts: webservers
+  become: true
+
+  roles:
+    - website_user

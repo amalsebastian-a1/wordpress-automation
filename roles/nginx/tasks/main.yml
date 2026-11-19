@@ -1,0 +1,41 @@
+---
+- name: Ensure PHP-FPM is running
+  ansible.builtin.service:
+    name: "php{{ php_version }}-fpm"
+    state: started
+    enabled: true
+
+- name: Allow web server to access website user home
+  ansible.builtin.file:
+    path: "/home/{{ website_user }}"
+    owner: "{{ website_user }}"
+    group: www-data
+    mode: '0750'
+- name: Check if SSL certificate exists
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ website_domain }}/fullchain.pem"
+  register: ssl_certificate_status
+- name: Configure Nginx virtual host
+  ansible.builtin.template:
+    src: "{{ 'wordpress.conf.j2' if ssl_certificate_status.stat.exists else 'wordpress-http.conf.j2' }}"
+    dest: /etc/nginx/sites-available/wordpress
+    mode: '0644'
+- name: Enable WordPress website
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/wordpress
+    dest: /etc/nginx/sites-enabled/wordpress
+    state: link
+
+- name: Disable default Nginx website
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+
+- name: Test Nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+- name: Reload Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+    enabled: true

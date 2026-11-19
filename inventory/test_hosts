@@ -1,0 +1,2 @@
+[webservers]
+slave2 ansible_host=10.0.1.143 ansible_user=ubuntu
